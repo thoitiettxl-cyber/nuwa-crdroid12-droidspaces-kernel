@@ -91,10 +91,14 @@ jobs:
           mkdir -p out
           cp "${GITHUB_WORKSPACE}/configs/phone.config" out/.config
 
-          # Preserve exact vermagic (5.15.211-gd1a152cb5583) for stock vendor modules
+          # Preserve exact vermagic (5.15.211-gd1a152cb5583) for stock vendor modules.
+          # Use ThinLTO instead of Full LTO so ld.lld fits comfortably in 16 GB runner RAM
+          # while keeping LTO_CLANG, CFI_CLANG, CFI_CLANG_SHADOW, vermagic, and kABI identical.
           scripts/config --file out/.config \
             --set-str LOCALVERSION "-gd1a152cb5583" \
-            --disable LOCALVERSION_AUTO
+            --disable LOCALVERSION_AUTO \
+            --disable LTO_CLANG_FULL \
+            --enable LTO_CLANG_THIN
 
           # Enable all Droidspaces GKI 5.15 ABI-safe flags
           scripts/config --file out/.config \
@@ -155,7 +159,10 @@ jobs:
             CONFIG_TMPFS_POSIX_ACL \
             CONFIG_TMPFS_XATTR \
             CONFIG_KSU \
-            CONFIG_KSU_SUSFS; do
+            CONFIG_KSU_SUSFS \
+            CONFIG_LTO_CLANG_THIN \
+            CONFIG_CFI_CLANG \
+            CONFIG_CFI_CLANG_SHADOW; do
             grep -qx "${flag}=y" out/.config || { echo "MISSING FLAG: ${flag}"; exit 1; }
           done
 

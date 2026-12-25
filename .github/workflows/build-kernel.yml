@@ -64,10 +64,12 @@ jobs:
           git fetch --depth 1 origin d1a152cb558356635f7b5129fda055dcdac13bbd
           git checkout FETCH_HEAD
 
-          # Full clone KernelSU-Next so git rev-list --count HEAD matches exact KSU_VERSION (UAPI 4)
+          # Full fetch exact KernelSU-Next commit so git rev-list --count HEAD matches exact KSU_VERSION (UAPI 4)
           rm -rf KernelSU-Next
-          git clone https://github.com/KernelSU-Next/KernelSU-Next.git KernelSU-Next
-          git -C KernelSU-Next checkout 5dfc3359e1cf2f4d953c74205c8d06e6eaadbec0
+          git clone --no-checkout https://github.com/KernelSU-Next/KernelSU-Next.git KernelSU-Next
+          git -C KernelSU-Next fetch origin 5dfc3359e1cf2f4d953c74205c8d06e6eaadbec0
+          git -C KernelSU-Next checkout FETCH_HEAD
+          echo "KernelSU-Next commit count: $(git -C KernelSU-Next rev-list --count HEAD)"
 
           # Replace hardcoded absolute author symlink with relative symlink
           rm -f drivers/kernelsu
